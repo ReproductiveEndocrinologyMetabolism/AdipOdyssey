@@ -19,39 +19,59 @@
                            ≈≈≈  ~~~  ≈≈≈≈  ~~~~  ≈≈≈  ~~~~~  ≈≈≈  ~~~  ≈≈≈≈  ~~~  ≈≈≈
                                   A long voyage through fat, form, and time
 
-# AdipOdyssey
 
-Bulk RNA-seq DESeq2 pipelines for the PCOS adipogenesis project (2D monolayer, 3D spheroid, and a cross-method comparison).
 
-## Files
+Author: Gustaw Eriksson  
+Date: 04-12-2026  
+Version: 1.0  
+Contact: gustaw.eriksson@ki.se  
 
-### `QuTE_tools_V17.R`
-Shared helper-function library sourced by all three pipeline scripts. Covers:
-- Count matrix loading and mitochondrial QC
-- DESeq2 object setup, gene ID conversion, low-count/ncRNA filtering
-- PCA, Euclidean distance, and Spearman correlation QC plots
-- DEG extraction (Wald test, with/without LFC shrinkage), volcano plots, and heatmaps
-- GO enrichment
-- LRT (likelihood ratio test) clustering across timepoints/treatments
-- Jaccard overlap, clinical correlation, and gene-module/signature scoring
+# Introduction
+AdipoOdyssey is a set of bulk RNA-seq pipelines (DESeq2) for PCOS vs Control adipocytes in three culture systems: 2D monolayer adipogenesis, 3D spheroids and mature adipocytes (MA). Three pipelines analyse one system each, and three pipelines compare the systems with each other.
 
-Trimmed to only the functions actually used by the three pipelines below (KEGG/Reactome/GSEA/STRING enrichment, WGCNA, and a few superseded helpers were removed as unused).
+## Description
+Every pipeline is a script that sets its variables and calls functions kept in one tools file, `bin/AdipoOdyssey_tools.R`, which every pipeline sources:
+- SECTION 0-13: functions for a single experiment (count input, DESeq2, QC, DEG tables, volcano plots, heatmaps, GO, LRT clusters, clinical correlation, module scores).
+- SECTION 14-24: functions that compare experiments or Methods (mixed-platform count merging, DEG overlap, log2FC concordance, DEG membership, log2FC correlation matrix, donor-matched plots).
 
-### `2D_Adipogenesis_Quick_Time-Series_DESeq2_V17.R`
-2D monolayer adipogenesis time course: PCOS vs Control across Day 0/6/12 of differentiation. Runs QC, a Wald-test DESeq2 model on Group (Condition × Timepoint) with pairwise contrasts (PCOS vs Control at each day, and each condition's own D0→D6→D12 trajectory), GO enrichment on the resulting DEGs, and an LRT to find genes whose expression pattern differs between PCOS and Control over time.
+## Project directory
+```
+AdipoOdyssey/
+  bin/
+    AdipoOdyssey_tools.R
+  1_Single_Method/
+    2D_Adipogenesis/          2D_Adipogenesis_AdipoOdyssey_DESeq2.R
+    3D_Spheroid/              3D_Spheroid_AdipoOdyssey_DESeq2.R
+    Fresh_Mature_Adipocytes/  Fresh_Mature_Adipocytes_AdipoOdyssey_DESeq2.R
+  2_Method_Comparison/
+    2D_3D/                    2D_3D_Method_Comparison_DESeq2.R
+    2D_3D_MA/                 Mature_Adipocytes_2D_3D_Method_Comparison_DESeq2.R
+    Matched_2D_3D_MA/         Matched_Mature_Adipocytes_2D_3D_Method_Comparison_DESeq2.R
+```
+Every pipeline sits two folders below the project folder, so its `source("../../bin/AdipoOdyssey_tools.R")` line finds the tools file.
 
-### `Spheroid_Quick_Time-Series_DESeq2_V17.R`
-3D spheroid adipose experiment: PCOS vs Control across three metabolic-stress treatments (LI, HIFFA, HIHG), partially paired by patient. Same overall structure as the 2D script (QC → Wald DEGs → GO → LRT), plus a clinical-correlation section linking DEG/module scores to patient clinical variables. WGCNA is omitted here due to low sample size per group.
+## Input directory
+Each pipeline reads its input from a `Data/` folder in its own folder (e.g. `2_Method_Comparison/2D_3D_MA/Data/RNA_data/`). The paths are left empty in the `######### Input paths ##########` block at the top of each script; the comment next to each path says which file it should point to. Samples are excluded with `remove.samples` (Sample_ID) or `remove.patients` (the anonymised Patient ID in the experimental design). The three Method comparison pipelines use the same count matrices in `Data/RNA_data/`, so that folder can be one shared folder linked into each of them:
+```
+ln -s ../../Data 2_Method_Comparison/2D_3D/Data
+```
+The 2D_3D and 2D_3D_MA pipelines also read DEG workbooks written by the single-Method pipelines (`DEG.table.paths`).
 
-### `2D_3D_Method_Comparison_DESeq2_V1.R`
-Companion script that compares the 2D and 3D culture systems directly, using a merged design table so both sample sets share one DESeq2 model. It re-runs the within-method contrasts for completeness/QC and adds new cross-method (2D vs 3D) contrasts, gene-module scoring across all 12 groups, and a final section comparing externally-generated PCOS-vs-Control DEG tables from the two standalone pipelines above (Venn overlap, hypergeometric tests, log2FC correlation scatters). Run this *after* the two scripts above, not instead of them. Important caveat: the 2D and 3D sample sets come from entirely different donors, so culture Method is fully confounded with donor — treat the Method comparison as descriptive/hypothesis-generating, not a clean causal test (see the script header for details).
+## Output directory
+Each pipeline writes to `Output_<run.metrics>/` in its own folder, with numbered sub-folders (`1_QC`, `2_DEG`, `3_GO`, ...).
 
-## Usage
+## Running the scripts
+Open the pipeline's folder as the working directory and run the script, e.g.
+```
+cd 2_Method_Comparison/2D_3D_MA
+Rscript Mature_Adipocytes_2D_3D_Method_Comparison_DESeq2.R
+```
+Please edit the variable section of each script to fit your analysis.
 
-1. Set input paths and variables in the top "Variable section" of the pipeline script you want to run.
-2. Source `QuTE_tools_V17.R` (done automatically at the top of each pipeline script).
-3. Run the script top to bottom. Outputs are written to `Output_<run.metrics>/` with subfolders for QC, DEGs, GO enrichment, and LRT results (plus correlation/overlap folders where relevant).
+### 1. Single-Method pipelines
+PCOS vs Control within one culture system: QC, DESeq2 Wald test and LRT, DEG tables, volcano plots, heatmaps, GO enrichment and, for 3D spheroids, clinical correlation.
 
-## Requirements
-
-R with DESeq2, tximport, ggplot2, openxlsx, clusterProfiler, DEGreport, and related Bioconductor/CRAN packages (see `library()` calls at the top of `QuTE_tools_V17.R`).
+### 2. Method comparison pipelines
+- `2D_3D` - 2D vs 3D, and overlap of the PCOS vs Control DEGs between 2D day 12 and each 3D medium.
+- `2D_3D_MA` - 2D, 3D and MA in one model, plus DEG overlap and membership across all three systems.
+- `Matched_2D_3D_MA` - the same three donors in 2D, 3D and MA, followed per donor (no DE analysis).
