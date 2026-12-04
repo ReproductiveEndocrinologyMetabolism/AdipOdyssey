@@ -27,7 +27,7 @@ Version: 1.0
 Contact: gustaw.eriksson@ki.se  
 
 # Introduction
-AdipoOdyssey is a set of bulk RNA-seq pipelines (DESeq2) for PCOS vs Control adipocytes in three culture systems: 2D monolayer adipogenesis, 3D spheroids and mature adipocytes (MA). Three pipelines analyse one system each, and three pipelines compare the systems with each other.
+AdipoOdyssey is a set of bulk RNA-seq pipelines (DESeq2) for PMOS vs Control adipocytes in three culture systems: 2D monolayer adipogenesis, 3D spheroids and mature adipocytes (MA). Three pipelines analyse one system each, and three pipelines compare the systems with each other.
 
 ## Description
 Every pipeline is a script that sets its variables and calls functions kept in one tools file, `bin/AdipoOdyssey_tools.R`, which every pipeline sources:
@@ -69,7 +69,7 @@ Rscript Mature_Adipocytes_2D_3D_Method_Comparison_DESeq2.R
 Please edit the variable section of each script to fit your analysis.
 
 ### 1. Single-Method pipelines
-PCOS vs Control within one culture system: QC, DESeq2 Wald test and LRT, DEG tables, volcano plots, heatmaps, GO enrichment and, for 3D spheroids, clinical correlation.
+PMOS vs Control within one culture system: QC, DESeq2 Wald test and LRT, DEG tables, volcano plots, heatmaps, GO enrichment and, for 3D spheroids, clinical correlation.
 
 ### 2. Method comparison pipelines
 - `2D_3D` - 2D vs 3D, and overlap of the PCOS vs Control DEGs between 2D day 12 and each 3D medium.
