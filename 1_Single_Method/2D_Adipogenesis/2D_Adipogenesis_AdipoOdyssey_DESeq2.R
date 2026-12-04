@@ -27,9 +27,8 @@ library("tibble")
 library("ggbeeswarm")
 show_col(pal_npg("nrc")(6))
 
-# Source the AdipoOdyssey tools and publication summary helpers
+# Source the AdipoOdyssey tools
 source("../../bin/AdipoOdyssey_tools.R")
-# source("../../bin/Publication_Summary_Tools.R")
 
 ######### Input paths ##########
 count.matrix.path = "" # zUMIs count matrix of the 2D adipogenesis samples (.dgecounts.rds)
