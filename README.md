@@ -24,8 +24,8 @@
 Author: Gustaw Eriksson  
 Date: 04-12-2026  
 Version: 1.0  
-Contact: gustaw.eriksson@ki.se
-Zenodo DOI: 10.5281/zenodo.25126308
+Contact: gustaw.eriksson@ki.se  
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25126308.svg)](https://doi.org/10.5281/zenodo.25126308)
 
 # Introduction
 AdipoOdyssey is a set of bulk RNA-seq pipelines (DESeq2) for PMOS vs Control adipocytes in three culture systems: 2D monolayer adipogenesis, 3D spheroids and mature adipocytes (MA). Three pipelines analyse one system each, and three pipelines compare the systems with each other.
